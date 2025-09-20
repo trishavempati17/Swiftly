@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swiftly - Groceries in Minutes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .backdrop-blur-sm {
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+        }
+        /* Custom scrollbar for category browser */
+        .category-scroll::-webkit-scrollbar {
+            height: 4px;
+        }
+        .category-scroll::-webkit-scrollbar-thumb {
+            background-color: #d1d5db;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body class="bg-white">
+
+    <!-- Header -->
+    <header id="header" class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo and Location -->
+                <div class="flex items-center space-x-6">
+                    <a href="#" class="flex items-center space-x-2">
+                        <span class="text-2xl font-bold text-green-600">swiftly</span>
+                    </a>
+                    <button id="location-button" class="hidden md:flex items-center space-x-2 border-l pl-6 hover:bg-gray-100 p-2 rounded-lg">
+                        <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <div id="location-display">
+                            <p class="font-bold text-sm text-left">Hyderabad</p>
+                            <p class="text-xs text-gray-500 text-left">Telangana, India</p>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                </div>
+                
+                <!-- Search Bar -->
+                <div class="hidden lg:block flex-1 max-w-xl mx-8">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </div>
+                        <input id="search-input-desktop" type="text" placeholder="Search for products..." class="block w-full bg-gray-100 border border-transparent rounded-lg py-2 pl-10 pr-3 text-sm placeholder-gray-500 focus:outline-none focus:bg-white focus:border-green-500 focus:ring-green-500">
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center space-x-4">
+                    <button id="cart-button" class="relative flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 transition">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <span class="hidden md:block text-sm font-medium">Cart</span>
+                        <span id="cart-item-count-badge" class="hidden absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-green-500 text-white text-xs">0</span>
+                    </button>
+                    <div id="user-actions">
+                        <!-- User state will be rendered here by JS -->
+                    </div>
+                </div>
+            </div>
+            <!-- Mobile Search Bar -->
+            <div class="lg:hidden py-2 px-1">
+                 <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+                    <input id="search-input-mobile" type="text" placeholder="Search for products..." class="block w-full bg-gray-100 border border-transparent rounded-lg py-2 pl-10 pr-3 text-sm placeholder-gray-500 focus:outline-none focus:bg-white focus:border-gray-300 focus:ring-0">
+                  </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- Home Page View -->
+        <div id="home-view">
+            <div class="bg-green-50 my-4 md:my-8">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="rounded-lg overflow-hidden">
+                        <img src="https://placehold.co/1200x300/A7F3D0/166534?text=Groceries+Delivered+in+Minutes!" alt="Promotional banner for swift grocery delivery" class="w-full h-auto object-cover">
+                    </div>
+                </div>
+            </div>
+
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <h2 class="text-xl md:text-2xl font-bold mb-4">Shop by Category</h2>
+                <div id="category-browser" class="flex space-x-4 overflow-x-auto pb-4 -mx-4 px-4 category-scroll">
+                    <!-- Categories will be rendered here by JS -->
+                </div>
+            </div>
+
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <h2 class="text-2xl font-bold mb-6">Products For You</h2>
+                <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+                    <!-- Products will be rendered here by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Success View -->
+        <div id="order-success-view" class="hidden">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+                <svg class="w-16 h-16 text-green-500 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <h1 class="text-3xl font-bold mt-4">Payment Successful!</h1>
+                <p class="text-lg text-gray-600 mt-2">Your order is confirmed.</p>
+                <p id="delivery-location-message" class="text-gray-600 mt-4">
+                    It will be delivered to <span class="font-semibold">your location</span> in minutes.
+                </p>
+                <button id="continue-shopping-button" class="mt-8 bg-green-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-green-700 transition-colors">
+                    Continue Shopping
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="font-bold text-lg mb-2">Swiftly</h3>
+                    <p class="text-sm text-gray-400">Fresh groceries at your doorstep.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold mb-2">Categories</h3>
+                    <ul class="space-y-1 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white">Fruits & Vegetables</a></li>
+                        <li><a href="#" class="hover:text-white">Dairy & Bread</a></li>
+                        <li><a href="#" class="hover:text-white">Snacks</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-semibold mb-2">Help</h3>
+                    <ul class="space-y-1 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-white">FAQs</a></li>
+                        <li><a href="#" class="hover:text-white">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-semibold mb-2">Follow Us</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white">Facebook</a>
+                        <a href="#" class="text-gray-400 hover:text-white">Twitter</a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-4 text-center text-sm text-gray-500">
+                &copy; <span id="footer-year"></span> Swiftly Inc. All rights reserved.
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Modals -->
+
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+        <div id="cart-backdrop" class="absolute inset-0 bg-black/50"></div>
+        <div id="cart-panel" class="absolute right-0 top-0 h-full w-full max-w-md bg-white flex flex-col transform translate-x-full transition-transform duration-300">
+            <div class="flex items-center justify-between p-4 border-b">
+                <h2 id="cart-header" class="text-xl font-bold">My Cart (0)</h2>
+                <button id="close-cart-button" class="p-2 rounded-full hover:bg-gray-100">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="cart-items-container" class="flex-grow overflow-y-auto p-4">
+                <!-- Cart items or empty state rendered by JS -->
+            </div>
+            <div id="cart-footer" class="hidden p-4 border-t bg-gray-50">
+                 <div class="space-y-2 text-sm mb-4">
+                    <div class="flex justify-between">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal">₹0.00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Delivery Fee</span>
+                        <span id="cart-delivery-fee">Free</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-base">
+                        <span>Total</span>
+                        <span id="cart-total">₹0.00</span>
+                    </div>
+                </div>
+                <button id="checkout-button" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition-colors">
+                    Proceed to Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Modal -->
+    <div id="location-modal" class="fixed inset-0 z-50 hidden items-center justify-center">
+        <div id="location-backdrop" class="absolute inset-0 bg-black/50"></div>
+        <div class="relative bg-white rounded-lg shadow-xl w-full max-w-sm m-4">
+            <div class="p-4 border-b flex justify-between items-center">
+                <h3 class="text-lg font-semibold">Select a Location</h3>
+                <button id="close-location-modal-button" class="p-1 rounded-full hover:bg-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-4">
+                <ul id="locations-list" class="space-y-2 max-h-60 overflow-y-auto">
+                    <!-- Locations will be rendered here by JS -->
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign In Modal -->
+    <div id="signin-modal" class="fixed inset-0 z-50 hidden items-center justify-center">
+        <div id="signin-backdrop" class="absolute inset-0 bg-black/50"></div>
+        <div class="relative bg-white rounded-lg shadow-xl w-full max-w-sm m-4 p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold">Sign In</h3>
+                <button id="close-signin-modal-button" class="p-1 rounded-full hover:bg-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="signin-form">
+                <div class="space-y-4">
+                    <input name="email" type="email" placeholder="Email Address" class="w-full border rounded-lg p-2" required>
+                    <input type="password" placeholder="Password" class="w-full border rounded-lg p-2">
+                    <button type="submit" class="w-full bg-green-600 text-white font-bold py-2 rounded-lg hover:bg-green-700">Sign In</button>
+                </div>
+            </form>
+            <div class="text-center my-4">or</div>
+            <button id="continue-as-guest-button" class="w-full bg-gray-200 text-gray-800 font-bold py-2 rounded-lg hover:bg-gray-300">Continue as Guest</button>
+        </div>
+    </div>
+    
+    <!-- Login Prompt Modal -->
+    <div id="login-prompt-modal" class="fixed inset-0 z-50 hidden items-center justify-center">
+        <div id="login-prompt-backdrop" class="absolute inset-0 bg-black/50"></div>
+        <div class="relative bg-white rounded-lg shadow-xl w-full max-w-sm m-4 p-6 text-center">
+            <svg class="w-12 h-12 text-red-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            <h3 class="text-lg font-semibold mb-2">Authentication Required</h3>
+            <p class="text-gray-600 mb-6">Please sign in to proceed with your order.</p>
+            <div class="flex justify-center space-x-4">
+                <button id="cancel-login-prompt-button" class="px-6 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 font-medium">Cancel</button>
+                <button id="signin-from-prompt-button" class="px-6 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 font-medium">Sign In</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- STATE MANAGEMENT ---
+            let cartItems = [];
+            let searchTerm = '';
+            let selectedCategory = 'fv'; // Default to Fruits & Veggies
+            let currentLocation = { city: 'Hyderabad', state: 'Telangana, India' };
+            let currentUser = null;
+
+            // --- DATA ---
+            const generateData = () => {
+                const categories = [
+                    { id: 'fv', name: 'Fruits & Vegetables', icon: '🍎' },
+                    { id: 'db', name: 'Dairy & Bread', icon: '🍞' },
+                    { id: 'ms', name: 'Munchies & Snacks', icon: '🍿' },
+                    { id: 'cd', name: 'Cold Drinks & Juices', icon: '🥤' },
+                    { id: 'ic', name: 'Ice Creams & Desserts', icon: '🍦' },
+                    { id: 'bf', name: 'Breakfast & Foods', icon: '🥣' },
+                ];
+                const products = [
+                    { id: 1, name: 'Fresh Banana', category: 'fv', price: 40, weight: '6 pcs', image: 'https://placehold.co/300x300/F7C531/000000?text=Banana' },
+                    { id: 2, name: 'Organic Apples', category: 'fv', price: 150, weight: '1kg', image: 'https://placehold.co/300x300/E63946/FFFFFF?text=Apples' },
+                    { id: 3, name: 'Ripe Tomatoes', category: 'fv', price: 50, weight: '500g', image: 'https://placehold.co/300x300/d90429/FFFFFF?text=Tomatoes' },
+                    { id: 4, name: 'Spinach Bunch', category: 'fv', price: 25, weight: '250g', image: 'https://placehold.co/300x300/2b9348/FFFFFF?text=Spinach' },
+                    { id: 5, name: 'Carrots', category: 'fv', price: 30, weight: '500g', image: 'https://placehold.co/300x300/fb8500/FFFFFF?text=Carrots' },
+                    { id: 6, name: 'Broccoli Head', category: 'fv', price: 60, weight: '1 pc', image: 'https://placehold.co/300x300/55a630/FFFFFF?text=Broccoli' },
+                    { id: 7, name: 'Whole Milk', category: 'db', price: 28, weight: '500ml', image: 'https://placehold.co/300x300/EAE2B7/000000?text=Milk' },
+                    { id: 8, name: 'Cheddar Cheese', category: 'db', price: 220, weight: '200g', image: 'https://placehold.co/300x300/FCA311/000000?text=Cheese' },
+                    { id: 9, name: 'Brown Bread', category: 'db', price: 45, weight: '400g', image: 'https://placehold.co/300x300/a56a42/FFFFFF?text=Bread' },
+                    { id: 10, name: 'Plain Yogurt', category: 'db', price: 55, weight: '500g', image: 'https://placehold.co/300x300/FFFFFF/000000?text=Yogurt' },
+                    { id: 11, name: 'Salted Butter', category: 'db', price: 50, weight: '100g', image: 'https://placehold.co/300x300/f4e571/000000?text=Butter' },
+                    { id: 12, name: 'Potato Chips', category: 'ms', price: 20, weight: '150g', image: 'https://placehold.co/300x300/FFC300/000000?text=Chips' },
+                    { id: 13, name: 'Chocolate Cookies', category: 'ms', price: 80, weight: '250g', image: 'https://placehold.co/300x300/8B5E34/FFFFFF?text=Cookies' },
+                    { id: 14, name: 'Salted Peanuts', category: 'ms', price: 40, weight: '200g', image: 'https://placehold.co/300x300/d4a373/000000?text=Peanuts' },
+                    { id: 15, name: 'Popcorn Kernels', category: 'ms', price: 100, weight: '500g', image: 'https://placehold.co/300x300/e9c46a/000000?text=Popcorn' },
+                    { id: 16, name: 'Orange Juice', category: 'cd', price: 99, weight: '1L', image: 'https://placehold.co/300x300/FFA500/000000?text=Juice' },
+                    { id: 17, name: 'Cola Can', category: 'cd', price: 35, weight: '330ml', image: 'https://placehold.co/300x300/c1121f/FFFFFF?text=Cola' },
+                    { id: 18, name: 'Sparkling Water', category: 'cd', price: 80, weight: '750ml', image: 'https://placehold.co/300x300/add8e6/000000?text=Water' },
+                    { id: 19, name: 'Vanilla Bean Ice Cream', category: 'ic', price: 120, weight: '500ml', image: 'https://placehold.co/300x300/fcf4d9/000000?text=Vanilla' },
+                    { id: 20, name: 'Chocolate Fudge Ice Cream', category: 'ic', price: 150, weight: '500ml', image: 'https://placehold.co/300x300/582f0e/FFFFFF?text=Chocolate' },
+                    { id: 21, name: 'Corn Flakes', category: 'bf', price: 180, weight: '300g', image: 'https://placehold.co/300x300/fcca46/000000?text=Cereal' },
+                    { id: 22, name: 'Rolled Oats', category: 'bf', price: 95, weight: '500g', image: 'https://placehold.co/300x300/e6d8b3/000000?text=Oats' },
+                ];
+                return { categories, products };
+            };
+            const { categories, products: allProducts } = generateData();
+
+            // --- DOM ELEMENTS ---
+            const productGrid = document.getElementById('product-grid');
+            const categoryBrowser = document.getElementById('category-browser');
+            const cartButton = document.getElementById('cart-button');
+            const cartModal = document.getElementById('cart-modal');
+            const cartPanel = document.getElementById('cart-panel');
+            const cartBackdrop = document.getElementById('cart-backdrop');
+            const closeCartButton = document.getElementById('close-cart-button');
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            const cartItemCountBadge = document.getElementById('cart-item-count-badge');
+            const cartHeader = document.getElementById('cart-header');
+            const cartFooter = document.getElementById('cart-footer');
+            const cartSubtotal = document.getElementById('cart-subtotal');
+            const cartDeliveryFee = document.getElementById('cart-delivery-fee');
+            const cartTotal = document.getElementById('cart-total');
+            const searchInputDesktop = document.getElementById('search-input-desktop');
+            const searchInputMobile = document.getElementById('search-input-mobile');
+            const checkoutButton = document.getElementById('checkout-button');
+            const locationButton = document.getElementById('location-button');
+            const locationDisplay = document.getElementById('location-display');
+            const locationModal = document.getElementById('location-modal');
+            const locationBackdrop = document.getElementById('location-backdrop');
+            const closeLocationModalButton = document.getElementById('close-location-modal-button');
+            const locationsList = document.getElementById('locations-list');
+            const userActionsContainer = document.getElementById('user-actions');
+            const signinModal = document.getElementById('signin-modal');
+            const signinBackdrop = document.getElementById('signin-backdrop');
+            const closeSigninModalButton = document.getElementById('close-signin-modal-button');
+            const signinForm = document.getElementById('signin-form');
+            const continueAsGuestButton = document.getElementById('continue-as-guest-button');
+            const loginPromptModal = document.getElementById('login-prompt-modal');
+            const loginPromptBackdrop = document.getElementById('login-prompt-backdrop');
+            const cancelLoginPromptButton = document.getElementById('cancel-login-prompt-button');
+            const signinFromPromptButton = document.getElementById('signin-from-prompt-button');
+            const homeView = document.getElementById('home-view');
+            const orderSuccessView = document.getElementById('order-success-view');
+            const deliveryLocationMessage = document.getElementById('delivery-location-message');
+            const continueShoppingButton = document.getElementById('continue-shopping-button');
+
+
+            // --- RENDER FUNCTIONS ---
+            const renderProducts = () => {
+                productGrid.innerHTML = '';
+                const filteredProducts = allProducts.filter(p => {
+                    const matchesCategory = selectedCategory ? p.category === selectedCategory : true;
+                    const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase());
+                    return matchesCategory && matchesSearch;
+                });
+
+                if (filteredProducts.length === 0) {
+                     productGrid.innerHTML = `<div class="col-span-full text-center py-16">
+                        <p class="text-gray-500 text-lg">No products found. Try a different search or category!</p>
+                     </div>`;
+                     return;
+                }
+
+                filteredProducts.forEach(product => {
+                    const cartItem = cartItems.find(item => item.id === product.id);
+                    const productCard = document.createElement('div');
+                    productCard.className = "bg-white border border-gray-200 rounded-lg overflow-hidden transform hover:shadow-lg transition-shadow duration-300 flex flex-col";
+                    
+                    let buttonsHtml;
+                    if (cartItem) {
+                        buttonsHtml = `
+                        <div class="flex items-center border border-green-500 rounded-lg">
+                           <button onclick="handleAddToCart(${product.id}, -1)" class="px-3 py-1 text-green-600 font-bold hover:bg-green-100 transition-colors">-</button>
+                           <span class="px-3 py-1 text-green-600 font-bold">${cartItem.quantity}</span>
+                           <button onclick="handleAddToCart(${product.id}, 1)" class="px-3 py-1 text-green-600 font-bold hover:bg-green-100 transition-colors">+</button>
+                        </div>`;
+                    } else {
+                        buttonsHtml = `<button onclick="handleAddToCart(${product.id}, 1)" class="px-4 py-2 bg-green-100 text-green-600 font-bold rounded-lg text-sm hover:bg-green-500 hover:text-white transition-colors duration-300">ADD</button>`;
+                    }
+                    
+                    productCard.innerHTML = `
+                        <div class="p-4 bg-gray-50">
+                            <img src="${product.image}" alt="${product.name}" class="w-full h-32 object-contain" />
+                        </div>
+                        <div class="p-4 flex-grow flex flex-col">
+                            <p class="text-sm text-gray-500">${product.weight}</p>
+                            <h3 class="text-md font-semibold text-gray-800 flex-grow mb-2">${product.name}</h3>
+                            <div class="flex items-center justify-between mt-auto">
+                                <p class="text-lg font-bold text-gray-900">₹${product.price.toFixed(2)}</p>
+                                ${buttonsHtml}
+                            </div>
+                        </div>`;
+                    productGrid.appendChild(productCard);
+                });
+            };
+
+            const renderCategories = () => {
+                categoryBrowser.innerHTML = '';
+                categories.forEach(category => {
+                    const button = document.createElement('button');
+                    const isActive = selectedCategory === category.id;
+                    button.className = `flex-shrink-0 text-center p-3 rounded-lg transition-all duration-200 w-28 md:w-32 ${isActive ? 'bg-green-100 ring-2 ring-green-500' : 'bg-gray-100 hover:bg-gray-200'}`;
+                    button.innerHTML = `
+                        <div class="text-3xl md:text-4xl mb-2">${category.icon}</div>
+                        <p class="text-xs md:text-sm font-semibold text-gray-700">${category.name}</p>`;
+                    button.onclick = () => {
+                        selectedCategory = category.id;
+                        renderCategories();
+                        renderProducts();
+                    };
+                    categoryBrowser.appendChild(button);
+                });
+            };
+            
+            const renderCart = () => {
+                const totalQuantity = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+                cartHeader.textContent = `My Cart (${totalQuantity})`;
+                
+                if (cartItems.length > 0) {
+                    cartItemCountBadge.textContent = cartItems.length;
+                    cartItemCountBadge.classList.remove('hidden');
+                    
+                    cartItemsContainer.innerHTML = '';
+                    cartItems.forEach(item => {
+                        const itemDiv = document.createElement('div');
+                        itemDiv.className = "flex items-center space-x-4 mb-4";
+                        itemDiv.innerHTML = `
+                            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-contain rounded-lg bg-gray-100" />
+                            <div class="flex-grow">
+                                <p class="font-semibold">${item.name}</p>
+                                <p class="text-sm text-gray-500">${item.weight}</p>
+                                <p class="font-bold text-sm">₹${item.price.toFixed(2)}</p>
+                            </div>
+                            <div class="flex items-center border rounded-lg">
+                                <button onclick="handleAddToCart(${item.id}, -1)" class="px-3 py-1 font-bold text-gray-600 hover:bg-gray-100">-</button>
+                                <span class="px-3 py-1 font-bold">${item.quantity}</span>
+                                <button onclick="handleAddToCart(${item.id}, 1)" class="px-3 py-1 font-bold text-gray-600 hover:bg-gray-100">+</button>
+                            </div>
+                        `;
+                        cartItemsContainer.appendChild(itemDiv);
+                    });
+
+                    const subtotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
+                    const deliveryFee = subtotal > 0 && subtotal < 500 ? 49.00 : 0;
+                    const total = subtotal + deliveryFee;
+
+                    cartSubtotal.textContent = `₹${subtotal.toFixed(2)}`;
+                    cartDeliveryFee.textContent = deliveryFee > 0 ? `₹${deliveryFee.toFixed(2)}` : 'Free';
+                    cartTotal.textContent = `₹${total.toFixed(2)}`;
+                    cartFooter.classList.remove('hidden');
+                } else {
+                    cartItemCountBadge.classList.add('hidden');
+                    cartItemsContainer.innerHTML = `
+                        <div class="flex-grow flex flex-col justify-center items-center text-center p-4 h-full">
+                            <svg class="w-24 h-24 text-gray-300 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            <h3 class="text-xl font-semibold mt-4">Your cart is empty</h3>
+                            <p class="text-gray-500 mt-1">Looks like you haven't added anything yet.</p>
+                        </div>`;
+                    cartFooter.classList.add('hidden');
+                }
+            };
+
+            const renderUserActions = () => {
+                if (currentUser) {
+                    userActionsContainer.innerHTML = `
+                        <div class="flex items-center space-x-2">
+                            <span class="hidden md:block text-sm font-medium">Hi, ${currentUser.name}</span>
+                            <button id="signout-button" class="text-sm font-medium text-red-500 hover:underline">Sign Out</button>
+                        </div>`;
+                    document.getElementById('signout-button').onclick = handleSignOut;
+                } else {
+                    userActionsContainer.innerHTML = `
+                        <button id="signin-button" class="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                            <span class="hidden md:block text-sm font-medium">Sign In</span>
+                        </button>`;
+                    document.getElementById('signin-button').onclick = () => toggleModal('signin', true);
+                }
+            };
+
+            // --- LOGIC FUNCTIONS ---
+            window.handleAddToCart = (productId, change) => {
+                const product = allProducts.find(p => p.id === productId);
+                const existingItem = cartItems.find(item => item.id === productId);
+
+                if (existingItem) {
+                    const newQuantity = existingItem.quantity + change;
+                    if (newQuantity <= 0) {
+                        cartItems = cartItems.filter(item => item.id !== productId);
+                    } else {
+                        cartItems = cartItems.map(item =>
+                            item.id === productId ? { ...item, quantity: newQuantity } : item
+                        );
+                    }
+                } else if (change > 0) {
+                    cartItems.push({ ...product, quantity: 1 });
+                }
+                renderProducts();
+                renderCart();
+            };
+
+            const handleCheckout = () => {
+                if (!currentUser) {
+                    toggleModal('cart', false);
+                    toggleModal('login-prompt', true);
+                } else {
+                    cartItems = [];
+                    toggleModal('cart', false);
+                    switchView('order_success');
+                }
+            };
+
+            const handleSignIn = (user) => {
+                currentUser = user;
+                toggleModal('signin', false);
+                toggleModal('login-prompt', false);
+                renderUserActions();
+            };
+
+            const handleSignOut = () => {
+                currentUser = null;
+                renderUserActions();
+            };
+
+            const handleLocationSelect = (location) => {
+                currentLocation = location;
+                locationDisplay.innerHTML = `<p class="font-bold text-sm text-left">${location.city}</p><p class="text-xs text-gray-500 text-left">${location.state}</p>`;
+                toggleModal('location', false);
+            };
+
+            // --- MODAL & VIEW CONTROLS ---
+            const toggleModal = (modalName, show) => {
+                const modal = document.getElementById(`${modalName}-modal`);
+                if (modal) {
+                    if (show) {
+                        modal.classList.remove('hidden');
+                        modal.classList.add('flex'); // Use flex for centering
+                        if (modalName === 'cart') {
+                           setTimeout(() => cartPanel.classList.remove('translate-x-full'), 10);
+                        }
+                    } else {
+                        if (modalName === 'cart') {
+                           cartPanel.classList.add('translate-x-full');
+                           setTimeout(() => {
+                                modal.classList.add('hidden');
+                                modal.classList.remove('flex');
+                           }, 300); // match transition duration
+                        } else {
+                            modal.classList.add('hidden');
+                            modal.classList.remove('flex');
+                        }
+                    }
+                }
+            };
+
+            const switchView = (viewName) => {
+                homeView.classList.add('hidden');
+                orderSuccessView.classList.add('hidden');
+                if (viewName === 'home') {
+                    homeView.classList.remove('hidden');
+                } else if (viewName === 'order_success') {
+                    deliveryLocationMessage.innerHTML = `It will be delivered to <span class="font-semibold">${currentLocation.city}, ${currentLocation.state}</span> in minutes.`;
+                    orderSuccessView.classList.remove('hidden');
+                }
+                 window.scrollTo(0, 0);
+            };
+
+
+            // --- INITIALIZATION & EVENT LISTENERS ---
+            const init = () => {
+                // Populate locations
+                const locations = [
+                    { city: 'Hyderabad', state: 'Telangana, India' }, { city: 'Mumbai', state: 'Maharashtra, India' },
+                    { city: 'Bengaluru', state: 'Karnataka, India' }, { city: 'Delhi', state: 'NCR, India' },
+                    { city: 'Chennai', state: 'Tamil Nadu, India' }, { city: 'Pune', state: 'Maharashtra, India' },
+                ];
+                locationsList.innerHTML = locations.map(loc => `
+                    <li><button data-city="${loc.city}" data-state="${loc.state}" class="location-item w-full text-left p-3 rounded-lg hover:bg-gray-100 flex items-start space-x-3">
+                        <svg class="w-5 h-5 text-gray-500 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <div><p class="font-medium">${loc.city}</p><p class="text-sm text-gray-500">${loc.state}</p></div>
+                    </button></li>`).join('');
+
+                document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+                renderCategories();
+                renderProducts();
+                renderCart();
+                renderUserActions();
+            };
+
+            // Search
+            const handleSearch = (e) => {
+                searchTerm = e.target.value;
+                renderProducts();
+            };
+            searchInputDesktop.addEventListener('input', handleSearch);
+            searchInputMobile.addEventListener('input', handleSearch);
+
+            // Cart Modal
+            cartButton.addEventListener('click', () => toggleModal('cart', true));
+            closeCartButton.addEventListener('click', () => toggleModal('cart', false));
+            cartBackdrop.addEventListener('click', () => toggleModal('cart', false));
+
+            // Location Modal
+            locationButton.addEventListener('click', () => toggleModal('location', true));
+            closeLocationModalButton.addEventListener('click', () => toggleModal('location', false));
+            locationBackdrop.addEventListener('click', () => toggleModal('location', false));
+            locationsList.addEventListener('click', (e) => {
+                const button = e.target.closest('.location-item');
+                if (button) {
+                    handleLocationSelect({ city: button.dataset.city, state: button.dataset.state });
+                }
+            });
+
+            // Sign In Modal
+            closeSigninModalButton.addEventListener('click', () => toggleModal('signin', false));
+            signinBackdrop.addEventListener('click', () => toggleModal('signin', false));
+            signinForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleSignIn({ name: e.target.email.value.split('@')[0] || 'User' });
+            });
+            continueAsGuestButton.addEventListener('click', () => handleSignIn({ name: 'Guest' }));
+
+            // Login Prompt Modal
+            cancelLoginPromptButton.addEventListener('click', () => toggleModal('login-prompt', false));
+            loginPromptBackdrop.addEventListener('click', () => toggleModal('login-prompt', false));
+            signinFromPromptButton.addEventListener('click', () => {
+                toggleModal('login-prompt', false);
+                toggleModal('signin', true);
+            });
+            
+            // Checkout
+            checkoutButton.addEventListener('click', handleCheckout);
+            
+            // Order Success
+            continueShoppingButton.addEventListener('click', () => switchView('home'));
+
+            // Start the app
+            init();
+        });
+    </script>
+</body>
+</html>
+
